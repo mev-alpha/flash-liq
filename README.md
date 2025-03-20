@@ -1,85 +1,84 @@
-# Aave V3 Liquidation Bot with AI-Enhanced Decision Making
+# ATLAS - Aave Trading Liquidation AI System
 
-An advanced liquidation bot for Aave V3 on Polygon that uses AI to optimize liquidation strategies, gas settings, and profit calculations.
+ATLAS is an advanced liquidation bot for Aave V3 on Polygon with AI-enhanced decision making capabilities. Powered by a sophisticated AI agent that analyzes opportunities, optimizes gas settings, and maximizes profitability.
 
-## Architecture
+![ATLAS Architecture](https://i.imgur.com/hM1aVDR.png)
+
+## 🌟 Key Features
+
+- **AI-Enhanced Decision Making**: Uses historical data to optimize gas settings and timing
+- **Flash Loan Integration**: Execute liquidations without upfront capital requirements
+- **Profit Analysis**: Advanced liquidation opportunity evaluation and risk assessment
+- **Real-Time Dashboard**: Web interface for monitoring bot performance and transactions
+- **Smart Contract Security**: Thoroughly tested contracts with safety mechanisms
+- **Continuous Learning**: Improves decision making based on transaction history
+
+## 🏗️ Architecture
 
 The system consists of several integrated components:
 
-1. **Core Liquidation Bot** - Monitors the Aave protocol for underwater positions and executes liquidations
-2. **Smart Contracts** - Flash loan integration for liquidations without upfront capital
-3. **AI-Enhanced Decision Making** - Uses historical data to optimize gas and timing decisions
-4. **Real-Time Dashboard** - Web interface for monitoring bot performance and liquidations
-5. **Persistence Layer** - Stores historical data for continuous learning
+1. **Core Liquidation Bot** - Monitors Aave protocol for liquidatable positions
+2. **Smart Contracts** - Handles flash loan-based liquidation execution
+3. **AI Decision Engine** - Optimizes parameters and evaluates opportunities
+4. **Position Monitor** - Scans Aave protocol for liquidatable positions
+5. **Dashboard** - Real-time monitoring interface
+6. **Knowledge Persistence** - Historical transaction database for AI learning
 
-## Components
-
-### Smart Contracts
-
-- `LiquidationExecutor.sol` - Executes liquidations on Aave
-- `FlashLoanReceiver.sol` - Handles flash loan callbacks
-
-### TypeScript Modules
-
-- `LiquidationBot` - Core bot implementation
-- `BotIntegration` - AI-enhanced decision making
-- `PositionMonitor` - Scans for liquidation opportunities
-- `FlashLoanExecutor` - Handles flash loan execution
-- `LiquidationAgent` - Agent for AI opportunity analysis
-
-### Dashboard & Utilities
-
-- `dashboard/server.js` - Web server for monitoring
-- `utils/` - Utility functions and helpers
-
-## Setup & Installation
+## 🛠️ Installation
 
 ### Prerequisites
 
 - Node.js v16+
-- Wallet with MATIC for gas
-- Aave V3 Pool on Polygon
+- Wallet with MATIC for gas and contract deployment
+- Access to Polygon RPC endpoint (ideally premium)
 
-### Installation
+### Quick Start
 
-1. Clone the repository
-   ```
-   git clone https://github.com/yourusername/aave-liquidation-bot.git
-   cd aave-liquidation-bot
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/ml-liquidations/aave-liquidation-bot-atlas.git
+   cd aave-liquidation-bot-atlas
    ```
 
-2. Install dependencies
-   ```
+2. Install dependencies:
+   ```bash
    npm install
    ```
 
-3. Configure environment variables
-   ```
+3. Configure environment variables:
+   ```bash
    cp .env.example .env
-   # Edit .env with your configuration
+   # Edit .env with your configuration (RPC URL, private key, etc.)
    ```
 
-4. Deploy smart contracts
-   ```
+4. Deploy the contracts:
+   ```bash
    node deploy-contracts.js
    ```
 
-5. Build the project
-   ```
+5. Build the TypeScript project:
+   ```bash
    ./build.sh
    ```
 
-### Running the Bot
+6. Start the complete system:
+   ```bash
+   ./start-full-system.sh
+   ```
 
-Start the entire system including bot and dashboard:
+The dashboard will be available at: `http://localhost:3000`
 
-```
-./start-full-system.sh
-```
+## 📊 Dashboard
 
-The dashboard will be available at: http://localhost:3000
+The real-time dashboard provides:
 
-## Configuration
+- Bot status and uptime statistics
+- Recent liquidation transactions
+- Profitability metrics
+- Position monitoring
+- System logs and alerts
+
+## 📝 Configuration Options
 
 Key environment variables:
 
@@ -91,33 +90,55 @@ Key environment variables:
 | `SCAN_INTERVAL_MS` | How often to scan for opportunities |
 | `MIN_PROFIT_THRESHOLD` | Minimum profit threshold in MATIC |
 | `MAX_GAS_PRICE` | Maximum gas price (in Gwei) |
-| `USE_AI_OPPORTUNITY_EVALUATION` | Whether to use AI for analyzing opportunities |
+| `OPENAI_API_KEY` | Optional API key for AI capabilities |
 
-## AI-Enhanced Features
+For all available configuration options, see [.env.example](.env.example).
 
-- **Gas Optimization**: Uses historical transaction data to optimize gas prices based on network conditions
-- **Opportunity Analysis**: Analyzes liquidation opportunities to predict profitability
-- **Transaction Timing**: Determines optimal timing for transaction submissions
-- **Continuous Learning**: Learns from successful and failed transactions
+## 🧠 AI Capabilities
 
-## Dashboard
+- **Gas Price Optimization**: Dynamically adjusts gas prices based on network conditions and opportunity value
+- **Transaction Timing**: Determines the optimal timing for liquidation execution
+- **Opportunity Evaluation**: Analyzes profitability considering gas costs, market slippage, and network conditions
+- **Continuous Learning**: Improves decision making based on historical transaction outcomes
 
-The real-time dashboard provides:
+## 📂 Project Structure
 
-- Bot status and uptime
-- Recent liquidation transactions
-- Profitability metrics
-- Pending opportunities
-- Recent logs
+For a detailed overview of the project structure and file organization, see [DIRECTORY_STRUCTURE.md](DIRECTORY_STRUCTURE.md).
 
-## Contributing
+## 🚀 Advanced Usage
 
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+### Running in Production
 
-## License
+For production deployment, we recommend:
+
+1. Using a dedicated server with high uptime
+2. Premium RPC endpoints for reliable network connection
+3. Sufficient wallet funding for gas costs
+4. Regular monitoring of the dashboard
+
+### Monitoring
+
+The system logs all activities and provides real-time monitoring via:
+
+- Web dashboard (default port: 3000)
+- Log files in the `logs/` directory
+- Console output when running in foreground
+
+## ⚠️ Disclaimer
+
+This software is for educational and research purposes only. Use at your own risk. The authors are not responsible for any financial losses incurred through the use of this software. Liquidations carry substantial risk and should only be performed by knowledgeable users with capital they can afford to lose.
+
+## 📄 License
 
 MIT License - See [LICENSE](LICENSE) for details.
 
-## Disclaimer
+## 🙏 Acknowledgements
 
-This software is for educational purposes only. Use at your own risk. The authors are not responsible for any financial losses incurred through the use of this software.
+- [Aave Protocol](https://aave.com/) for the lending platform
+- [OpenZeppelin](https://openzeppelin.com/) for secure smart contract components
+- [ethers.js](https://docs.ethers.io/) for Ethereum interactions
+- The DeFi and MEV research community for insights and inspiration
+
+---
+
+Built with ❤️ by ML Liquidations
