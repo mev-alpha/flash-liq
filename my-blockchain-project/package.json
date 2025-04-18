@@ -1,0 +1,17 @@
+{
+  "name": "my-blockchain-project",
+  "version": "1.0.0",
+  "description": "Blockchain development environment with tool and MCP server integration",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "add-mcp": "node scripts/add-mcp-server.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.2",
+    "dotenv": "^16.3.1",
+    "ethers": "^6.8.1",
+    "web3": "^4.2.2"
+  }
+}
