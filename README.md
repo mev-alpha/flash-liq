@@ -1,144 +1,395 @@
-# ATLAS - Aave Trading Liquidation AI System
+# 🤖 MEV Bot with Alchemy SDK Integration
 
-ATLAS is an advanced liquidation bot for Aave V3 on Polygon with AI-enhanced decision making capabilities. Powered by a sophisticated AI agent that analyzes opportunities, optimizes gas settings, and maximizes profitability.
+A production-ready Maximal Extractable Value (MEV) bot featuring advanced blockchain monitoring, flash loan arbitrage, sandwich trading, and liquidation strategies. Built with TypeScript, Ethers.js, and the Alchemy SDK for enhanced blockchain data access.
 
-![ATLAS Architecture](https://i.imgur.com/hM1aVDR.png)
+## 🚀 Features
 
-## 🌟 Key Features
+### Core MEV Strategies
+- **🥪 Sandwich Trading**: Front-run and back-run large DEX transactions using Uniswap V3
+- **💧 Flash Loan Arbitrage**: Execute risk-free arbitrage using Aave flash loans
+- **🔍 Liquidation Bot**: Monitor and execute Aave V3 liquidations
+- **📊 Cross-DEX Arbitrage**: Identify price differences across multiple DEXs
 
-- **AI-Enhanced Decision Making**: Uses historical data to optimize gas settings and timing
-- **Flash Loan Integration**: Execute liquidations without upfront capital requirements
-- **Profit Analysis**: Advanced liquidation opportunity evaluation and risk assessment
-- **Real-Time Dashboard**: Web interface for monitoring bot performance and transactions
-- **Smart Contract Security**: Thoroughly tested contracts with safety mechanisms
-- **Continuous Learning**: Improves decision making based on transaction history
+### Advanced Monitoring
+- **⚡ Real-time Mempool Monitoring**: Track pending transactions with Alchemy's enhanced APIs
+- **🎯 Smart Transaction Filtering**: Identify high-value MEV opportunities
+- **📈 Performance Analytics**: Comprehensive profit/loss tracking and metrics
+- **🛡️ Risk Management**: Circuit breakers, position limits, and emergency stops
 
-## 🏗️ Architecture
+### Alchemy SDK Integration
+- **🔗 Enhanced RPC**: High-performance blockchain data access
+- **📡 WebSocket Streams**: Real-time transaction and block notifications
+- **🧠 Smart APIs**: Advanced transaction simulation and gas estimation
+- **📊 Analytics**: Detailed transaction analysis and mempool insights
 
-The system consists of several integrated components:
+## 📋 Prerequisites
 
-1. **Core Liquidation Bot** - Monitors Aave protocol for liquidatable positions
-2. **Smart Contracts** - Handles flash loan-based liquidation execution
-3. **AI Decision Engine** - Optimizes parameters and evaluates opportunities
-4. **Position Monitor** - Scans Aave protocol for liquidatable positions
-5. **Dashboard** - Real-time monitoring interface
-6. **Knowledge Persistence** - Historical transaction database for AI learning
+- Node.js 18+ and npm/yarn
+- TypeScript 5.0+
+- Alchemy API key ([Get one here](https://www.alchemy.com/))
+- Ethereum wallet with sufficient ETH for gas fees
+- Deployed smart contracts (SandwichExecutor, FlashLoanReceiver, LiquidationExecutor)
 
 ## 🛠️ Installation
 
-### Prerequisites
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/your-repo/mev-bot-alchemy.git
+   cd mev-bot-alchemy
+   ```
 
-- Node.js v16+
-- Wallet with MATIC for gas and contract deployment
-- Access to Polygon RPC endpoint (ideally premium)
+2. **Install dependencies**
+   ```bash
+   npm install
+   # or
+   yarn install
+   ```
+
+3. **Configure environment**
+   ```bash
+   cp .env.example .env
+   # Edit .env with your configuration
+   ```
+
+4. **Build the project**
+   ```bash
+   npm run build
+   ```
+
+## ⚙️ Configuration
+
+### Essential Configuration
+
+Edit your `.env` file with the following required settings:
+
+```bash
+# Blockchain Connection
+RPC_URL=https://eth-mainnet.alchemyapi.io/v2/your-api-key
+PRIVATE_KEY=0x...
+NETWORK=eth-mainnet
+
+# Alchemy SDK
+ALCHEMY_API_KEY=your-alchemy-api-key
+
+# MEV Configuration
+MIN_PROFIT_THRESHOLD=0.01
+MAX_GAS_PRICE=300
+
+# Contract Addresses
+SANDWICH_EXECUTOR_ADDRESS=0x...
+FLASH_LOAN_RECEIVER_ADDRESS=0x...
+LIQUIDATION_EXECUTOR_ADDRESS=0x...
+```
+
+### Advanced Configuration
+
+See `.env.example` for comprehensive configuration options including:
+- Risk management settings
+- Strategy-specific parameters
+- Monitoring and analytics
+- Security settings
+- Performance tuning
+
+## 🚀 Usage
 
 ### Quick Start
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/ml-liquidations/aave-liquidation-bot-atlas.git
-   cd aave-liquidation-bot-atlas
-   ```
+```bash
+# Start the MEV bot
+npm start
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+# Development mode with hot reload
+npm run dev
 
-3. Configure environment variables:
-   ```bash
-   cp .env.example .env
-   # Edit .env with your configuration (RPC URL, private key, etc.)
-   ```
+# Show configuration template
+npm run config
 
-4. Deploy the contracts:
-   ```bash
-   node deploy-contracts.js
-   ```
+# Show help
+npm run help
+```
 
-5. Build the TypeScript project:
-   ```bash
-   ./build.sh
-   ```
+### Command Line Interface
 
-6. Start the complete system:
-   ```bash
-   ./start-full-system.sh
-   ```
+```bash
+# Start with specific strategy
+npm run start:sandwich
 
-The dashboard will be available at: `http://localhost:3000`
+# Show current configuration
+node dist/main.js config
 
-## 📊 Dashboard
+# Help and usage information
+node dist/main.js help
+```
 
-The real-time dashboard provides:
+### Programmatic Usage
 
-- Bot status and uptime statistics
-- Recent liquidation transactions
-- Profitability metrics
-- Position monitoring
-- System logs and alerts
+```typescript
+import { MEVOrchestrator } from './src/MEVOrchestrator';
+import { Network } from 'alchemy-sdk';
 
-## 📝 Configuration Options
+const config = {
+  rpcUrl: 'https://eth-mainnet.alchemyapi.io/v2/your-api-key',
+  privateKey: '0x...',
+  alchemyApiKey: 'your-alchemy-api-key',
+  network: Network.ETH_MAINNET,
+  minProfitThreshold: ethers.utils.parseEther('0.01'),
+  contracts: {
+    sandwichExecutor: '0x...',
+    flashLoanReceiver: '0x...',
+    liquidationExecutor: '0x...'
+  }
+};
 
-Key environment variables:
+const orchestrator = new MEVOrchestrator(config);
 
-| Variable | Description |
-|----------|-------------|
-| `POLYGON_RPC_URL` | Polygon RPC endpoint |
-| `PRIVATE_KEY` | Wallet private key |
-| `AAVE_POOL_ADDRESS_PROVIDER` | Aave V3 Pool Address Provider |
-| `SCAN_INTERVAL_MS` | How often to scan for opportunities |
-| `MIN_PROFIT_THRESHOLD` | Minimum profit threshold in MATIC |
-| `MAX_GAS_PRICE` | Maximum gas price (in Gwei) |
-| `OPENAI_API_KEY` | Optional API key for AI capabilities |
+// Initialize and start
+await orchestrator.initialize();
+await orchestrator.start();
 
-For all available configuration options, see [.env.example](.env.example).
+// Monitor events
+orchestrator.on('profitRealized', (profit) => {
+  console.log(`Profit: ${ethers.utils.formatEther(profit)} ETH`);
+});
+```
 
-## 🧠 AI Capabilities
+## 🏗️ Architecture
 
-- **Gas Price Optimization**: Dynamically adjusts gas prices based on network conditions and opportunity value
-- **Transaction Timing**: Determines the optimal timing for liquidation execution
-- **Opportunity Evaluation**: Analyzes profitability considering gas costs, market slippage, and network conditions
-- **Continuous Learning**: Improves decision making based on historical transaction outcomes
+### Core Components
 
-## 📂 Project Structure
+```
+📦 MEV Bot Architecture
+├── 🎯 MEVOrchestrator          # Central coordinator
+├── 📡 AlchemyService           # Blockchain data access
+├── 🥪 SandwichBot             # Sandwich trading strategy
+├── 🔍 PositionMonitor         # Liquidation monitoring
+├── 💧 FlashLoanExecutor       # Flash loan operations
+└── 📊 Analytics & Monitoring   # Performance tracking
+```
 
-For a detailed overview of the project structure and file organization, see [DIRECTORY_STRUCTURE.md](DIRECTORY_STRUCTURE.md).
+### Smart Contracts
 
-## 🚀 Advanced Usage
+- **SandwichExecutor.sol**: Executes sandwich attacks with Uniswap V3
+- **SandwichFlashLoanReceiver.sol**: Handles Aave flash loans for sandwich trades
+- **LiquidationExecutor.sol**: Executes Aave liquidations
+- **FlashLoanReceiver.sol**: Generic flash loan receiver
 
-### Running in Production
+### Key Services
 
-For production deployment, we recommend:
+- **AlchemyService**: Enhanced blockchain monitoring with Alchemy APIs
+- **SandwichBot**: Real-time sandwich opportunity detection and execution
+- **PositionMonitor**: Aave position monitoring for liquidations
+- **MEVOrchestrator**: Central coordination and risk management
 
-1. Using a dedicated server with high uptime
-2. Premium RPC endpoints for reliable network connection
-3. Sufficient wallet funding for gas costs
-4. Regular monitoring of the dashboard
+## 📊 Monitoring & Analytics
 
-### Monitoring
+### Real-time Metrics
 
-The system logs all activities and provides real-time monitoring via:
+- **Profit/Loss Tracking**: Real-time P&L calculation
+- **Success Rates**: Transaction success/failure statistics
+- **Gas Optimization**: Gas usage analysis and optimization
+- **Risk Metrics**: Position sizes, daily limits, exposure tracking
 
-- Web dashboard (default port: 3000)
-- Log files in the `logs/` directory
-- Console output when running in foreground
+### Dashboard (Optional)
 
-## ⚠️ Disclaimer
+Enable the web dashboard for visual monitoring:
 
-This software is for educational and research purposes only. Use at your own risk. The authors are not responsible for any financial losses incurred through the use of this software. Liquidations carry substantial risk and should only be performed by knowledgeable users with capital they can afford to lose.
+```bash
+ENABLE_DASHBOARD=true
+DASHBOARD_PORT=3000
+```
+
+Access at: `http://localhost:3000`
+
+### Performance Logging
+
+```bash
+# View real-time logs
+tail -f logs/mev-bot.log
+
+# Monitor specific strategy
+grep "sandwich" logs/mev-bot.log
+```
+
+## 🛡️ Security & Risk Management
+
+### Built-in Protections
+
+- **Circuit Breakers**: Automatic shutdown on excessive losses
+- **Position Limits**: Maximum trade size enforcement
+- **Gas Price Limits**: Protection against gas price spikes
+- **Emergency Stops**: Manual and automatic emergency shutdown
+- **Transaction Simulation**: Pre-execution validation
+
+### Best Practices
+
+1. **Start with small amounts**: Test with minimal capital
+2. **Monitor closely**: Watch initial performance carefully
+3. **Set conservative limits**: Use strict risk parameters
+4. **Regular updates**: Keep dependencies and strategies updated
+5. **Backup strategies**: Have fallback plans for failures
+
+### Risk Parameters
+
+```bash
+# Conservative settings for beginners
+MIN_PROFIT_THRESHOLD=0.02        # 2% minimum profit
+MAX_POSITION_SIZE=1              # 1 ETH max position
+MAX_DAILY_LOSS=0.1               # 0.1 ETH daily loss limit
+EMERGENCY_STOP_LOSS=0.5          # 0.5 ETH emergency stop
+```
+
+## 🔧 Development
+
+### Project Structure
+
+```
+src/
+├── MEVOrchestrator.ts          # Main orchestrator
+├── main.ts                     # CLI entry point
+├── services/
+│   └── AlchemyService.ts       # Alchemy SDK integration
+├── bots/
+│   └── SandwichBot.ts          # Sandwich trading bot
+├── monitor/
+│   └── PositionMonitor.ts      # Position monitoring
+├── contracts/
+│   ├── SandwichExecutor.sol    # Sandwich execution
+│   └── FlashLoanReceiver.sol   # Flash loan handling
+└── utils/
+    └── botIntegration.ts       # Utility functions
+```
+
+### Building and Testing
+
+```bash
+# Build TypeScript
+npm run build
+
+# Run tests
+npm test
+
+# Lint code
+npm run lint
+
+# Type checking
+npm run type-check
+```
+
+### Adding New Strategies
+
+1. Create strategy class in `src/bots/`
+2. Implement required interfaces
+3. Register in `MEVOrchestrator`
+4. Add configuration options
+5. Update documentation
+
+## 📈 Performance Optimization
+
+### Gas Optimization
+
+- **Smart Gas Pricing**: Dynamic gas price adjustment
+- **Batch Operations**: Combine multiple operations
+- **Efficient Routing**: Optimal transaction paths
+- **Priority Fees**: Strategic priority fee management
+
+### Execution Speed
+
+- **Parallel Processing**: Concurrent opportunity analysis
+- **Caching**: Frequently accessed data caching
+- **Connection Pooling**: Optimized RPC connections
+- **Memory Management**: Efficient memory usage
+
+### Alchemy API Optimization
+
+- **Request Batching**: Combine multiple API calls
+- **WebSocket Streams**: Real-time data feeds
+- **Smart Caching**: Cache blockchain data intelligently
+- **Rate Limit Management**: Respect API limits
+
+## 🚨 Troubleshooting
+
+### Common Issues
+
+**Connection Issues**
+```bash
+# Check RPC connection
+curl -X POST -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' \
+  $RPC_URL
+```
+
+**Gas Issues**
+```bash
+# Check current gas prices
+node -e "console.log(await ethers.provider.getGasPrice())"
+```
+
+**Contract Issues**
+```bash
+# Verify contract deployment
+node -e "console.log(await ethers.provider.getCode('CONTRACT_ADDRESS'))"
+```
+
+### Debug Mode
+
+Enable debug logging:
+
+```bash
+DEBUG_MODE=true
+LOG_LEVEL=debug
+VERBOSE_LOGGING=true
+```
+
+### Support
+
+- 📖 [Documentation](https://docs.your-domain.com)
+- 💬 [Discord Community](https://discord.gg/your-server)
+- 🐛 [Issue Tracker](https://github.com/your-repo/issues)
+- 📧 [Email Support](mailto:support@your-domain.com)
 
 ## 📄 License
 
-MIT License - See [LICENSE](LICENSE) for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 🙏 Acknowledgements
+## ⚠️ Disclaimer
 
-- [Aave Protocol](https://aave.com/) for the lending platform
-- [OpenZeppelin](https://openzeppelin.com/) for secure smart contract components
-- [ethers.js](https://docs.ethers.io/) for Ethereum interactions
-- The DeFi and MEV research community for insights and inspiration
+**This software is for educational and research purposes only. MEV extraction involves significant financial risks:**
+
+- **Financial Risk**: You may lose money
+- **Technical Risk**: Smart contract bugs or failures
+- **Regulatory Risk**: Compliance with local laws
+- **Operational Risk**: System failures or downtime
+
+**Use at your own risk. The authors are not responsible for any financial losses.**
+
+## 🤝 Contributing
+
+Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md) for details.
+
+### Development Setup
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests
+5. Submit a pull request
+
+### Code Standards
+
+- TypeScript strict mode
+- ESLint configuration
+- Prettier formatting
+- Comprehensive testing
+- Clear documentation
+
+## 🙏 Acknowledgments
+
+- [Alchemy](https://www.alchemy.com/) for enhanced blockchain APIs
+- [Aave](https://aave.com/) for flash loan infrastructure
+- [Uniswap](https://uniswap.org/) for DEX protocols
+- [Ethers.js](https://ethers.org/) for Ethereum interactions
+- [OpenZeppelin](https://openzeppelin.com/) for secure smart contracts
 
 ---
 
-Built with ❤️ by ML Liquidations
+**Built with ❤️ for the Ethereum ecosystem**
