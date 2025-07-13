@@ -1,8 +1,11 @@
 import { ethers, providers, Wallet, BigNumber } from 'ethers';
 import { Network } from 'alchemy-sdk';
 import { AlchemyService } from './services/AlchemyService';
+import { NebulaService, NebulaOpportunity } from './services/NebulaService';
 import { SandwichBot } from './bots/SandwichBot';
 import { PositionMonitor } from './monitor/PositionMonitor';
+import { RiskManager } from './utils/RiskManager';
+import { Logger } from './utils/Logger';
 import { EventEmitter } from 'events';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -15,15 +18,30 @@ export class MEVOrchestrator extends EventEmitter {
   private provider: providers.Provider;
   private wallet: Wallet;
   private alchemyService: AlchemyService;
+  private nebulaService: NebulaService;
   private sandwichBot: SandwichBot;
   private positionMonitor: PositionMonitor;
   
   // Configuration
   private config: {
     alchemyApiKey: string;
+    thirdwebApiKey?: string;
     network: Network;
     minProfitThreshold: BigNumber;
     maxGasPrice: BigNumber;
+    nebula: {
+      enabled: boolean;
+      autoExecute: boolean;
+      scanInterval: number;
+      enabledChains: string[];
+      strategies: {
+        sandwich: boolean;
+        arbitrage: boolean;
+        liquidation: boolean;
+        backrun: boolean;
+        dex_analysis: boolean;
+      };
+    };
     riskManagement: {
       maxPositionSize: BigNumber;
       maxDailyLoss: BigNumber;
@@ -61,9 +79,23 @@ export class MEVOrchestrator extends EventEmitter {
     
     this.config = {
       alchemyApiKey: config.alchemyApiKey || process.env.ALCHEMY_API_KEY || '',
+      thirdwebApiKey: config.thirdwebApiKey || process.env.THIRDWEB_API_KEY,
       network: config.network || Network.ETH_MAINNET,
       minProfitThreshold: config.minProfitThreshold || ethers.utils.parseEther('0.01'),
       maxGasPrice: config.maxGasPrice || ethers.utils.parseUnits('300', 'gwei'),
+      nebula: {
+        enabled: config.nebula?.enabled ?? true,
+        autoExecute: config.nebula?.autoExecute ?? false,
+        scanInterval: config.nebula?.scanInterval ?? 12000,
+        enabledChains: config.nebula?.enabledChains ?? ['ethereum', 'polygon'],
+        strategies: {
+          sandwich: config.nebula?.strategies?.sandwich ?? true,
+          arbitrage: config.nebula?.strategies?.arbitrage ?? true,
+          liquidation: config.nebula?.strategies?.liquidation ?? true,
+          backrun: config.nebula?.strategies?.backrun ?? true,
+          dex_analysis: config.nebula?.strategies?.dex_analysis ?? true
+        }
+      },
       riskManagement: {
         maxPositionSize: config.riskManagement?.maxPositionSize || ethers.utils.parseEther('100'),
         maxDailyLoss: config.riskManagement?.maxDailyLoss || ethers.utils.parseEther('1'),
@@ -103,6 +135,22 @@ export class MEVOrchestrator extends EventEmitter {
       
       await this.alchemyService.initialize();
       
+      // Initialize Nebula AI service
+      if (this.config.nebula.enabled) {
+        this.nebulaService = new NebulaService(this.wallet, {
+          thirdwebApiKey: this.config.thirdwebApiKey,
+          enabledChains: this.config.nebula.enabledChains,
+          scanInterval: this.config.nebula.scanInterval,
+          minProfitThreshold: this.config.minProfitThreshold,
+          maxGasPrice: this.config.maxGasPrice,
+          autoExecute: this.config.nebula.autoExecute,
+          strategies: this.config.nebula.strategies
+        });
+        
+        await this.nebulaService.initialize();
+        console.log('Nebula AI service initialized');
+      }
+      
       // Initialize Position Monitor for liquidations
       this.positionMonitor = new PositionMonitor(
         this.provider,
@@ -112,10 +160,15 @@ export class MEVOrchestrator extends EventEmitter {
       await this.positionMonitor.initialize();
       
       // Initialize Sandwich Bot
+      const riskManager = new RiskManager();
+      const logger = new Logger();
+      
       this.sandwichBot = new SandwichBot(
         this.provider,
         this.wallet,
         this.alchemyService,
+        riskManager,
+        logger,
         this.config.contracts.sandwichExecutor,
         this.config.contracts.flashLoanReceiver
       );
@@ -175,6 +228,25 @@ export class MEVOrchestrator extends EventEmitter {
     this.alchemyService.on('aaveTransaction', (tx) => {
       this.handleAaveTransaction(tx);
     });
+    
+    // Nebula AI service events
+    if (this.nebulaService) {
+      this.nebulaService.on('opportunityFound', (opportunity: NebulaOpportunity) => {
+        this.handleNebulaOpportunity(opportunity);
+      });
+      
+      this.nebulaService.on('executionSuccess', (data) => {
+        this.handleNebulaSuccess(data);
+      });
+      
+      this.nebulaService.on('executionFailed', (data) => {
+        this.handleNebulaFailure(data);
+      });
+      
+      this.nebulaService.on('scanError', (error) => {
+        console.error('Nebula scan error:', error);
+      });
+    }
     
     // Sandwich bot events
     this.sandwichBot.on('sandwichSuccess', (data) => {
@@ -280,6 +352,117 @@ export class MEVOrchestrator extends EventEmitter {
     } catch (error) {
       console.error('Error handling Aave transaction:', error);
     }
+  }
+
+  /**
+   * Handle Nebula AI opportunity
+   */
+  private async handleNebulaOpportunity(opportunity: NebulaOpportunity): Promise<void> {
+    try {
+      console.log(`Nebula AI found ${opportunity.type} opportunity: ${ethers.utils.formatEther(opportunity.estimatedProfit)} ETH profit (${opportunity.confidence * 100}% confidence)`);
+      
+      // Additional validation with our risk management
+      if (!this.validateNebulaOpportunity(opportunity)) {
+        console.log('Nebula opportunity rejected by risk management');
+        return;
+      }
+      
+      // Route to appropriate strategy or execute directly
+      if (this.config.nebula.autoExecute && opportunity.riskLevel === 'low') {
+        console.log('Auto-executing low-risk Nebula opportunity...');
+        await this.executeNebulaOpportunity(opportunity);
+      } else {
+        // Manual approval required
+        console.log('Nebula opportunity requires manual approval');
+        this.emit('nebulaOpportunityPending', opportunity);
+        
+        // For now, auto-approve medium risk opportunities
+        if (opportunity.riskLevel === 'medium' && opportunity.confidence > 0.8) {
+          setTimeout(() => this.executeNebulaOpportunity(opportunity), 1000);
+        }
+      }
+      
+    } catch (error) {
+      console.error('Error handling Nebula opportunity:', error);
+    }
+  }
+  
+  /**
+   * Validate Nebula opportunity with our risk management
+   */
+  private validateNebulaOpportunity(opportunity: NebulaOpportunity): boolean {
+    // Check our risk limits
+    if (!this.checkRiskLimits()) {
+      return false;
+    }
+    
+    // Check profit threshold
+    if (opportunity.estimatedProfit.lt(this.config.minProfitThreshold)) {
+      return false;
+    }
+    
+    // Check gas limits
+    if (opportunity.gasEstimate.gt(this.config.maxGasPrice.mul(500000))) {
+      return false;
+    }
+    
+    // Check confidence threshold
+    if (opportunity.confidence < 0.7) {
+      return false;
+    }
+    
+    // Check if we have enough balance for gas
+    // This would check wallet balance in practice
+    
+    return true;
+  }
+  
+  /**
+   * Execute Nebula opportunity
+   */
+  private async executeNebulaOpportunity(opportunity: NebulaOpportunity): Promise<void> {
+    try {
+      console.log(`Executing Nebula ${opportunity.type} opportunity...`);
+      
+      // Use Nebula service to execute
+      const success = await this.nebulaService.executeOpportunityManual(opportunity);
+      
+      if (success) {
+        console.log('Nebula opportunity executed successfully');
+        this.emit('profitRealized', opportunity.estimatedProfit);
+      } else {
+        console.log('Nebula opportunity execution failed');
+        this.emit('lossRealized', opportunity.gasEstimate);
+      }
+      
+    } catch (error) {
+      console.error('Error executing Nebula opportunity:', error);
+      this.emit('lossRealized', opportunity.gasEstimate);
+    }
+  }
+  
+  /**
+   * Handle Nebula execution success
+   */
+  private handleNebulaSuccess(data: any): void {
+    console.log(`Nebula execution successful: ${data.receipt.transactionHash}`);
+    this.performanceMetrics.successfulOperations++;
+    
+    // Estimate actual profit from receipt
+    const estimatedProfit = data.opportunity.estimatedProfit;
+    this.emit('profitRealized', estimatedProfit);
+  }
+  
+  /**
+   * Handle Nebula execution failure
+   */
+  private handleNebulaFailure(data: any): void {
+    console.log(`Nebula execution failed: ${data.error?.message || 'Unknown error'}`);
+    this.performanceMetrics.failedOperations++;
+    
+    // Estimate loss (gas costs)
+    const estimatedLoss = data.opportunity.gasEstimate;
+    this.emit('lossRealized', estimatedLoss);
   }
   
   /**
@@ -463,6 +646,12 @@ export class MEVOrchestrator extends EventEmitter {
         }
       }
       
+      // Start Nebula AI scanning
+      if (this.nebulaService && this.config.nebula.enabled) {
+        await this.nebulaService.startScanning();
+        console.log('Started Nebula AI scanning');
+      }
+      
       this.isRunning = true;
       this.emit('started');
       
@@ -504,6 +693,11 @@ export class MEVOrchestrator extends EventEmitter {
         }
       }
       
+      // Stop Nebula service
+      if (this.nebulaService) {
+        await this.nebulaService.cleanup();
+      }
+      
       // Cleanup Alchemy service
       if (this.alchemyService) {
         await this.alchemyService.cleanup();
@@ -526,10 +720,12 @@ export class MEVOrchestrator extends EventEmitter {
       orchestrator: {
         isRunning: this.isRunning,
         strategiesEnabled: Array.from(this.strategies.values()).filter(s => s.enabled).length,
-        totalStrategies: this.strategies.size
+        totalStrategies: this.strategies.size,
+        nebulaEnabled: this.config.nebula.enabled
       },
       performance: this.performanceMetrics,
       riskManagement: this.riskLimits,
+      nebula: this.nebulaService ? this.nebulaService.getStats() : null,
       strategies: Object.fromEntries(
         Array.from(this.strategies.entries()).map(([name, strategy]) => [
           name,

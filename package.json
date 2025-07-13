@@ -11,7 +11,13 @@
                     "config": "npm run build && node dist/main.js config",
                     "help": "npm run build && node dist/main.js help",
                     "test": "mocha --require ts-node/register test/**/*.test.ts",
-                    "test:newton": "mocha --require ts-node/register test/NewtonRaphsonOptimizer.test.ts"
+                    "test:newton": "mocha --require ts-node/register test/NewtonRaphsonOptimizer.test.ts",
+                    "nebula:config": "ts-node src/utils/nebulaCli.ts config",
+                    "nebula:test": "ts-node src/utils/nebulaCli.ts test",
+                    "nebula:test-simple": "ts-node src/utils/simpleNebulaTest.ts",
+                    "nebula:scan": "ts-node src/utils/nebulaCli.ts scan",
+                    "nebula:start": "ts-node src/utils/nebulaCli.ts start",
+                    "nebula:help": "ts-node src/utils/nebulaCli.ts help"
           },
           "keywords": [
                     "defi",
@@ -33,14 +39,15 @@
                     "dotenv": "^16.0.3",
                     "ethers": "^5.8.0",
                     "openai": "^3.2.1",
+                    "thirdweb": "^5.105.8",
                     "winston": "^3.8.2"
           },
           "devDependencies": {
-                    "@types/node": "^20.0.0",
-                    "@types/mocha": "^10.0.0",
                     "@types/chai": "^4.3.0",
-                    "mocha": "^10.0.0",
+                    "@types/mocha": "^10.0.0",
+                    "@types/node": "^20.0.0",
                     "chai": "^4.3.0",
+                    "mocha": "^10.0.0",
                     "nodemon": "^2.0.22",
                     "ts-node": "^10.9.0",
                     "typescript": "^5.0.0"
